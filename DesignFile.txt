@@ -1,0 +1,180 @@
+Requirement clarification:
+1. Parking lot has a multiple floors.
+2. Parking lot has mutiple entry/exit gate.
+3. Customer will get parking ticket at entry gate and can pay at exit gate.
+4. Customer can pay ticket at automate panel/parking attendent.
+5. Customer can pay both by CASh/Online.
+6. Parking lot has fixed capacity, if parking is ful it should show in board at entry at groud floor.
+8. Parking lot can have different type of parking space like bike, car, truck etc.
+9. Parking lot should have electric vehicle charging point.
+10. Each Parking flooer should have board to show free parrking spot of each type
+11. The system should support a per-hour parking fee model. For example,
+customers have to pay $4 for the first hour, $3.5 for the second and third
+hours, and $2.5 for all the remaining hours.
+12. Parking lot have different type of Parking spot
+    a. Regular
+    b. Handicapped
+    c. Compact
+    d. Large
+    e. Electric Vehicle Charging Point
+
+Actor:
+Admin: add/reomve parking floor, add/remove parking spot, add/remove entry/exit gate, view reports
+Customer: park vehicle, pay ticket, exit parking lot
+Parking Attendent: assist customer, manage payment issues
+System: manage parking lot, generate reports, manage payments
+
+Use case:
+Admin Use Cases:
+Add/Remove Parking Floor
+Add/Remove Parking Spot
+Add/Remove Entry/Exit Gate
+View Reports (occupancy, revenue, payment methods, etc.)
+Customer Use Cases:
+Enter Parking Lot (via entry gate, receive ticket)
+Park Vehicle (choose spot type: regular, handicapped, compact, large, EV charging)
+Pay Ticket (at automated panel or attendant, via cash/online)
+Exit Parking Lot (via exit gate, payment verification)
+Parking Attendant Use Cases:
+Assist Customer (help with parking, directions, spot selection)
+Manage Payment Issues (resolve payment failures, manual overrides)
+System Use Cases:
+Manage Parking Lot (track occupancy, spot availability, update boards)
+Generate Reports (usage, payments, occupancy trends)
+Manage Payments (calculate fees, process transactions, support multiple payment methods)
+Display Availability (show full/available status at entry, per floor, per spot type)
+
+
+
+Class Diagram:
+1. ParkingLot
+2. ParkingFloor
+3. ParkingSpot
+4. EntryGate
+5. ExitGate
+6. Ticket
+7. Payment
+8. Vehicle
+9. Customer
+10. parkingAttendant
+11. Admin
+
+
+Class ParkingLot {
+- Name: String
+- address: Address
+- parkingFloors: List<ParkingFloor>
++ addFloor(floor: ParkingFloor)
++ removeFloor(floorNumber: int)
++ addEntryGate(gate: EntryGate)
++ removeEntryGate(gateId: String)
++ addExitGate(gate: ExitGate)
++ removeExitGate(gateId: String)
++ getAvailableSpots(): Map<SpotType, Integer>
++ isFull(): boolean
++ getReport(): Report
+}
+Class ParkingFloor {
+- floorNumber: int
+- parkingSpots: List<ParkingSpot>
+- displayBoard: ParkingDisplayBoard
++ addParkingSpot(spot: ParkingSpot)
++ removeParkingSpot(spotId: String)
++ getAvailableSpotsByType(type: SpotType): Integer
++ updateDisplayBoard()
+}
+Class ParkingSpot {
+- spotId: String
+- spotType: SpotType
+- isOccupied: boolean
++ parkVehicle(vehicle: Vehicle)
++ removeVehicle()
++ isAvailable(): boolean
+}
+Class EntryGate {
+- gateId: String
++ generateTicket(vehicle: Vehicle): Ticket
++ showAvailability()
+}
+Class ExitGate {
+- gateId: String
++ processExit(ticket: Ticket)
++ verifyPayment(ticket: Ticket): boolean
+}
+class Vehicle {
+- licensePlate: String
+- vehicleType: VehicleType
++ getVehicleType(): VehicleType
++ getLicensePlate(): String
+}
+class Ticket {
+- ticketId: String
+- entryTime: DateTime
+- exitTime: DateTime
+- parkingSpot: ParkingSpot
++ calculateFee(): double
++ updateExitTime(exitTime: DateTime)
++ markPaid()
+}
+class Payment {
+- paymentId: String
+- amount: double
+- paymentMethod: PaymentMethod
+- paymentStatus: PaymentStatus
++ processPayment(method: PaymentMethod)
++ updateStatus(status: PaymentStatus)
+}
+Enum PaymentMethod {
+- CASH
+- CARD
+- ONLINE
+}
+Enum PaymentStatus {
+- PENDING
+- COMPLETED
+- FAILED
+}
+class Customer {
+- customerId: String
+- name: String
+- contactInfo: ContactInfo
++ parkVehicle(vehicle: Vehicle)
++ payForTicket(ticket: Ticket, method: PaymentMethod)
++ getTickets(): List<Ticket>
+}
+class parkingAttendant {
+- attendantId: String
++ assistCustomer(customer: Customer)
++ resolvePaymentIssue(ticket: Ticket)
++ overridePayment(ticket: Ticket)
+}
+class Admin {
+- adminId: String
+- name: String
++ addParkingFloor(lot: ParkingLot, floor: ParkingFloor)
++ removeParkingFloor(lot: ParkingLot, floorNumber: int)
++ addParkingSpot(floor: ParkingFloor, spot: ParkingSpot)
++ removeParkingSpot(floor: ParkingFloor, spotId: String)
++ addEntryGate(lot: ParkingLot, gate: EntryGate)
++ removeEntryGate(lot: ParkingLot, gateId: String)
++ addExitGate(lot: ParkingLot, gate: ExitGate)
++ removeExitGate(lot: ParkingLot, gateId: String)
++ viewReports(lot: ParkingLot): Report
+}
+class ParkingDisplayBoard {
+- availableSpots: Map<SpotType, Integer>
+- isFull: boolean
++ updateBoard(availableSpots: Map<SpotType, Integer>)
++ showFullStatus(isFull: boolean)
+}
+class Address {
+- street: String
+- city: String
+- zipCode: String
++ getFullAddress(): String
+}
+class ContactInfo {
+- phone: String
+- email: String
++ getContactDetails(): String
+}
